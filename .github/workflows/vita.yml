@@ -31,7 +31,7 @@ jobs:
                           'LICENSE-harfbuzz.txt', 'LICENSE-luajit.txt', 'LICENSE-zlib.txt',
                           'LICENSE-bzip2.txt', 'LICENSE-libcurl.txt',
                           'LICENSE-openssl-vita.txt', 'LICENSE-mbedtls-vita.txt',
-                          'LICENSE-mpg123-vita.txt', 'THIRD-PARTY-NOTICES.md'}
+                          'THIRD-PARTY-NOTICES.md'}
               assert {'licenses/' + name for name in required} <= names
               assert package.testzip() is None
           PY

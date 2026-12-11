@@ -86,10 +86,19 @@ elseif(OPENLF2_DEPENDENCY_PROVIDER STREQUAL "vita")
     find_package(ZLIB REQUIRED)
     find_package(BZip2 REQUIRED)
     find_package(OpenSSL REQUIRED COMPONENTS Crypto)
-    pkg_check_modules(OPENLF2_FFMPEG REQUIRED IMPORTED_TARGET libavformat>=60
-        libavcodec>=60 libavutil>=58 libswresample>=4.10)
-    set(openlf2_ffmpeg_targets PkgConfig::OPENLF2_FFMPEG)
-    pkg_check_modules(OPENLF2_MPG123 REQUIRED IMPORTED_TARGET libmpg123)
+    # dist/build-vita.sh builds FFmpeg with the WMA decoder; VitaSDK's package has none.
+    if(NOT OPENLF2_VITA_FFMPEG_ROOT)
+        message(FATAL_ERROR "Set OPENLF2_VITA_FFMPEG_ROOT to the cross-built FFmpeg prefix")
+    endif()
+    add_library(openlf2_vita_ffmpeg INTERFACE)
+    target_include_directories(openlf2_vita_ffmpeg SYSTEM BEFORE INTERFACE "${OPENLF2_VITA_FFMPEG_ROOT}/include")
+    target_link_libraries(openlf2_vita_ffmpeg INTERFACE
+        "${OPENLF2_VITA_FFMPEG_ROOT}/lib/libavformat.a"
+        "${OPENLF2_VITA_FFMPEG_ROOT}/lib/libavcodec.a"
+        "${OPENLF2_VITA_FFMPEG_ROOT}/lib/libswresample.a"
+        "${OPENLF2_VITA_FFMPEG_ROOT}/lib/libavutil.a"
+        m)
+    set(openlf2_ffmpeg_targets openlf2_vita_ffmpeg)
     pkg_check_modules(OPENLF2_CURL REQUIRED IMPORTED_TARGET libcurl>=7.85)
     add_library(CURL::libcurl ALIAS PkgConfig::OPENLF2_CURL)
     pkg_check_modules(OPENLF2_MBEDTLS REQUIRED IMPORTED_TARGET mbedtls)
@@ -358,7 +367,7 @@ endif()
 option(OPENLF2_SIMULATION_THREADS "Adaptively overlap live Lua frames with main-thread presentation" ${Threads_FOUND})
 if(OPENLF2_SIMULATION_THREADS AND Threads_FOUND AND NOT EMSCRIPTEN)
     target_compile_definitions(openlf2 PRIVATE OPENLF2_SIMULATION_THREADS)
-    # On Vita, FFmpeg's pkg-config flags (-pthread) already link libpthread; a second -lpthread links its members twice.
+    # On Vita, the VitaSDK pkg-config flags (libcrypto's -lpthread) already link libpthread; a second -pthread links its members twice.
     if(NOT OPENLF2_DEPENDENCY_PROVIDER STREQUAL "vita")
         target_link_libraries(openlf2 PRIVATE Threads::Threads)
     endif()
@@ -429,7 +438,7 @@ elseif(OPENLF2_DEPENDENCY_PROVIDER STREQUAL "vita")
     if(NOT OPENLF2_VITA_CA_BUNDLE OR NOT EXISTS "${OPENLF2_VITA_CA_BUNDLE}")
         message(FATAL_ERROR "Vita build requires a staged OPENLF2_VITA_CA_BUNDLE")
     endif()
-    target_link_libraries(openlf2 PRIVATE PkgConfig::OPENLF2_MPG123 PkgConfig::OPENLF2_MBEDTLS)
+    target_link_libraries(openlf2 PRIVATE PkgConfig::OPENLF2_MBEDTLS ScePower_stub)
     include("${VITASDK}/share/vita.cmake")
     vita_create_self(eboot.bin openlf2)
     file(GLOB_RECURSE openlf2_vita_scripts CONFIGURE_DEPENDS

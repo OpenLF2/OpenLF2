@@ -28,6 +28,9 @@
 #ifdef __SWITCH__
 #include <switch.h>
 #endif
+#ifdef __vita__
+#include <psp2/power.h>
+#endif
 
 #ifdef OPENLF2_GUI_SUBSYSTEM
 namespace {
@@ -212,6 +215,14 @@ static int run_main(int count, char** values) {
 int main(int count, char** values) {
 #ifdef OPENLF2_PS5
     openlf2::ps5::begin_startup_log();
+#endif
+#ifdef __vita__
+    // Apps start at 333 MHz with the GPU at 111 MHz. The interpreted Lua (no JIT on Vita) and the
+    // renderer need the console's full speed, which other software uses too.
+    scePowerSetArmClockFrequency(444);
+    scePowerSetBusClockFrequency(222);
+    scePowerSetGpuClockFrequency(222);
+    scePowerSetGpuXbarClockFrequency(166);
 #endif
     const int result = run_main(count, values);
 #ifdef SDL_PLATFORM_IOS

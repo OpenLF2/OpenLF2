@@ -51,7 +51,6 @@ openssl-vita archive https://www.openssl.org/source/old/1.1.1/openssl-1.1.1t.tar
 libcurl file https://raw.githubusercontent.com/curl/curl/curl-8_21_0/COPYING 82f2f4427d6545ee5aaac4f0b80428da6cc8ba41c2cf5da3a03680ec327b9681
 libcurl-switch archive https://curl.se/download/curl-7.69.1.tar.xz 03c7d5e6697f7b7e40ada1b2256e565a555657398e6c1fcfa4cb251ccd819d4f COPYING
 mbedtls-vita file https://raw.githubusercontent.com/Mbed-TLS/mbedtls/mbedtls-3.6.5/LICENSE 9b405ef4c89342f5eae1dd828882f931747f71001cfba7d114801039b52ad09b
-mpg123-vita archive https://www.mpg123.de/download/mpg123-1.33.7.tar.bz2 31d0e35a4ca567ec9b5ebda6c3062bb4435d6d3eacd6ef0d95cadd7854dc03ee COPYING
 
 # The type2-runtime stub is embedded in every AppImage, so its notice is bundled.
 appimage-runtime file https://raw.githubusercontent.com/AppImage/type2-runtime/20251108/LICENSE aa154fc9070614bbe7921f89db11efd1dba7a1f3a41685958110e2230f9c0ca1

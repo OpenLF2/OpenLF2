@@ -2,6 +2,15 @@
 
 All notable changes to this project are documented in this file.
 
+## [Unreleased]
+
+### Changed
+- Vita: runs at the console's full clock speeds (CPU 444 MHz, GPU 222 MHz) instead of the defaults (333 MHz, GPU 111 MHz) for better in-game performance
+
+### Fixed
+- Vita: the game no longer appears frozen after Game Start. Vita's FFmpeg could not decode the original's WMA music, and each attempt to play it took many seconds; music that cannot be decoded is now given up on at once and not retried
+- Vita: music plays; the Vita build now compiles its own FFmpeg with the WMA decoder
+
 ## [1.2.0] - 2026-10-28
 
 ### Added

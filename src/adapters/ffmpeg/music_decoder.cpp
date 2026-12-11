@@ -107,6 +107,18 @@ public:
             return ffmpeg_error("open", code);
         }
         format_.reset(format);
+        // When the header already names every audio codec and none of them can be decoded (an FFmpeg built
+        // without WMA, as on Vita), stop here: avformat_find_stream_info would read and analyse the whole
+        // stream first, which takes many seconds on slow devices and looks like a freeze.
+        bool decodable = false;
+        for (unsigned index = 0; index < format_->nb_streams && !decodable; ++index) {
+            const auto* parameters = format_->streams[index]->codecpar;
+            if (parameters->codec_type != AVMEDIA_TYPE_AUDIO) continue;
+            decodable = parameters->codec_id == AV_CODEC_ID_NONE || avcodec_find_decoder(parameters->codec_id) != nullptr;
+        }
+        if (!decodable && format_->nb_streams > 0 && (format_->ctx_flags & AVFMTCTX_NOHEADER) == 0) {
+            return ffmpeg_error("no audio stream", AVERROR_DECODER_NOT_FOUND);
+        }
         if (const int code = avformat_find_stream_info(format_.get(), nullptr); code < 0) {
             return ffmpeg_error("stream info", code);
         }

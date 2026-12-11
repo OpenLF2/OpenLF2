@@ -322,9 +322,12 @@ public:
                 track_.reset();
                 music_resource_ = command.resource;
                 music_running_ = true;
+                // The same bytes fail the same way, and trying again can cost seconds on slow devices.
+                if (unplayable_.contains(command.resource)) break;
                 if (auto opened = open_track(command.resource)) {
                     track_ = std::move(*opened);
-                } else if (reported_.insert(command.resource).second) {
+                } else {
+                    unplayable_.insert(command.resource);
                     log(LogLevel::warning) << "Music " << command.resource << " cannot play: " << opened.error().message;
                 }
                 break;
@@ -1285,6 +1288,7 @@ private:
     std::unique_ptr<MusicStream> track_;
     std::string music_resource_;
     bool music_running_ = false;
+    std::set<std::string, std::less<>> unplayable_; // music that failed to open; not tried again
     std::set<std::string, std::less<>> reported_;
 };
 }
