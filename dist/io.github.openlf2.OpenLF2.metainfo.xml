@@ -204,6 +204,14 @@
     </screenshot>
   </screenshots>
   <releases>
+    <release version="1.2.1" date="2026-12-11">
+      <description>
+        <p>Fixed:</p>
+        <ul>
+          <li>Music that cannot be decoded no longer holds up the game each time it is requested</li>
+        </ul>
+      </description>
+    </release>
     <release version="1.2.0" date="2026-10-28">
       <description>
         <p>Added:</p>

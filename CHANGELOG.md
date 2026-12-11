@@ -2,7 +2,7 @@
 
 All notable changes to this project are documented in this file.
 
-## [Unreleased]
+## [1.2.1] - 2026-12-11
 
 ### Changed
 - Vita: runs at the console's full clock speeds (CPU 444 MHz, GPU 222 MHz) instead of the defaults (333 MHz, GPU 111 MHz) for better in-game performance
