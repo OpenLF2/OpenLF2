@@ -9,6 +9,7 @@ All notable changes to this project are documented in this file.
 
 ### Fixed
 - Vita: the game no longer appears frozen after Game Start. Vita's FFmpeg could not decode the original's WMA music, and each attempt to play it took many seconds; music that cannot be decoded is now given up on at once and not retried
+- Vita: the game no longer hangs at a random moment, often within the first half minute and also in the menus. The main thread and the Lua thread could end up waiting for each other
 - Vita: music plays; the Vita build now compiles its own FFmpeg with the WMA decoder
 
 ## [1.2.0] - 2026-10-28

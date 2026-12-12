@@ -747,7 +747,7 @@ public:
                 const std::lock_guard lock(mutex_);
                 stopping_ = true;
             }
-            changed_.notify_one();
+            request_ready_.notify_one();
             worker_.join();
         }
 #endif
@@ -784,7 +784,7 @@ public:
 #ifdef OPENLF2_SIMULATION_THREADS
         std::unique_lock lock(mutex_);
         assert(pending_);
-        changed_.wait(lock, [this] { return finished_; });
+        result_ready_.wait(lock, [this] { return finished_; });
         pending_ = finished_ = false;
         if (auto failure = std::exchange(failure_, nullptr)) std::rethrow_exception(failure);
         return std::move(result_);
@@ -802,7 +802,7 @@ private:
             loading_ = loading;
             pending_ = requested_ = true;
         }
-        changed_.notify_one();
+        request_ready_.notify_one();
 #else
         (void)input;
         (void)loading;
@@ -812,7 +812,7 @@ private:
     void work() {
         while (true) {
             std::unique_lock lock(mutex_);
-            changed_.wait(lock, [this] { return stopping_ || requested_; });
+            request_ready_.wait(lock, [this] { return stopping_ || requested_; });
             if (stopping_) break;
             requested_ = false;
             lock.unlock();
@@ -833,7 +833,7 @@ private:
             failure_ = std::move(failure);
             finished_ = true;
             lock.unlock();
-            changed_.notify_one();
+            result_ready_.notify_one();
         }
         // LuaJIT sampling and Lua destruction stay on the thread that loaded it.
         runtime_.reset();
@@ -843,7 +843,11 @@ private:
     double frame_ms_ = 0.0;
 #ifdef OPENLF2_SIMULATION_THREADS
     std::mutex mutex_;
-    std::condition_variable changed_;
+    // One condition per direction, so each has a single waiter. With a shared one, VitaSDK's pthreads can hand
+    // the worker's own notification back to the worker (its sem_post always signals the kernel semaphore),
+    // and both threads then wait forever.
+    std::condition_variable request_ready_; // the worker waits for requested_ or stopping_
+    std::condition_variable result_ready_; // the main thread waits for finished_
     std::string input_;
     Result<ScriptFrame> result_;
     std::exception_ptr failure_;
